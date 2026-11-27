@@ -102,6 +102,13 @@
           throw new Error("Заявка не сохранилась на сервере. Откройте /api/install для проверки базы.");
         }
 
+        if (typeof window.skyclinMetrikaGoal === "function") {
+          window.skyclinMetrikaGoal("lead", {
+            type: String(formData.get("type") || ""),
+            order_price: 0,
+          });
+        }
+
         alert(result.message || `Спасибо, ${name}! Заявка принята.`);
         form.reset();
         if (typeof window.refreshContactCaptcha === "function") {

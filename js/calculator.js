@@ -234,6 +234,26 @@
       totalEl.classList.toggle("is-filled", total > 0);
     }
 
+    if (total > 0 && !window.__skyclinCalcGoal) {
+      window.__skyclinCalcGoal = true;
+      window.dataLayer = window.dataLayer || [];
+      window.dataLayer.push({
+        ecommerce: {
+          currencyCode: "RUB",
+          detail: {
+            products: breakdown.map((item) => ({
+              name: item.label,
+              price: item.sum,
+              quantity: 1,
+            })),
+          },
+        },
+      });
+      if (typeof window.skyclinMetrikaGoal === "function") {
+        window.skyclinMetrikaGoal("calc", { order_price: total });
+      }
+    }
+
     updateBreakdown(breakdown);
   }
 

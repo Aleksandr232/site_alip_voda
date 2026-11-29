@@ -1,4 +1,9 @@
 (function () {
+  const ADS_ENABLED = false;
+  if (!ADS_ENABLED) {
+    return;
+  }
+
   const STORAGE_KEY = "skyclin-ad-modal:" + window.location.pathname;
 
   if (/^\/admin(?:\/|$)/.test(window.location.pathname)) {

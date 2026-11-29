@@ -2022,6 +2022,11 @@ h1, h2, h3, p {
   }
 }
 
+.yandex-ad,
+.ad-modal {
+  display: none !important;
+}
+
 .yandex-ad {
   width: 100%;
   margin: 8px 0 0;

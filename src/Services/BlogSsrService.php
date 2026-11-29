@@ -243,11 +243,12 @@ final class BlogSsrService
             $html = preg_replace('#<body[^>]*>#', '$0' . "\n" . self::metrikaSnippet(), $html, 1) ?? $html;
         }
 
-        if (!str_contains($html, 'yandex.ru/ads/system/ap-loader.js')) {
+        $adsEnabled = false;
+        if ($adsEnabled && !str_contains($html, 'yandex.ru/ads/system/ap-loader.js')) {
             $html = preg_replace('#</head>#', self::adsSnippet() . "\n</head>", $html, 1) ?? $html;
         }
 
-        if (!str_contains($html, 'js/yandex-ads.js')) {
+        if ($adsEnabled && !str_contains($html, 'js/yandex-ads.js')) {
             $html = preg_replace(
                 '#</body>#',
                 '  <script src="/js/yandex-ads.js?v=2"></script>' . "\n</body>",

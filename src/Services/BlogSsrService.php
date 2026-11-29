@@ -51,6 +51,9 @@ final class BlogSsrService
             $inner = '';
             foreach ($posts as $index => $post) {
                 $inner .= $this->renderCard($post, $index === 0);
+                if ($index === 0 || $index === 3) {
+                    $inner .= self::adSlot('feed');
+                }
             }
         }
 
@@ -240,7 +243,35 @@ final class BlogSsrService
             $html = preg_replace('#<body[^>]*>#', '$0' . "\n" . self::metrikaSnippet(), $html, 1) ?? $html;
         }
 
+        if (!str_contains($html, 'yandex.ru/ads/system/ap-loader.js')) {
+            $html = preg_replace('#</head>#', self::adsSnippet() . "\n</head>", $html, 1) ?? $html;
+        }
+
+        if (!str_contains($html, 'js/yandex-ads.js')) {
+            $html = preg_replace(
+                '#</body>#',
+                '  <script src="/js/yandex-ads.js?v=2"></script>' . "\n</body>",
+                $html,
+                1,
+            ) ?? $html;
+        }
+
         return $html;
+    }
+
+    private static function adSlot(string $kind = 'banner'): string
+    {
+        return '<div class="yandex-ad yandex-ad--' . $kind . '" aria-label="Реклама"><div class="yandex-ad__inner"></div></div>';
+    }
+
+    private static function adsSnippet(): string
+    {
+        return <<<'HTML'
+  <!-- Yandex Autoplacement 20539448 -->
+  <script>window.yaContextCb = window.yaContextCb || [];</script>
+  <script src="https://yandex.ru/ads/system/context.js" async></script>
+  <script data-page-id="20539448" src="https://yandex.ru/ads/system/ap-loader.js" async></script>
+HTML;
     }
 
     private static function metrikaSnippet(): string

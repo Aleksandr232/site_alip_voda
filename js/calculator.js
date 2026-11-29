@@ -117,7 +117,7 @@
   }
 
   function renderLines(container) {
-    container.innerHTML = SERVICES.map((service) => {
+    const rows = SERVICES.map((service) => {
       const price = getPrice(service.priceKey);
       const icon = ICONS[service.id] || ICONS.facade;
 
@@ -157,7 +157,17 @@
           <output class="calc-row__total calculator__line-total" data-service="${service.id}">—</output>
         </div>
       `;
-    }).join("");
+    });
+
+    if (rows.length > 2) {
+      rows.splice(
+        2,
+        0,
+        `<div class="yandex-ad yandex-ad--feed" aria-label="Реклама"><div class="yandex-ad__inner"></div></div>`,
+      );
+    }
+
+    container.innerHTML = rows.join("");
   }
 
   function updateRates(container) {

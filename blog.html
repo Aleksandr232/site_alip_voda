@@ -31,7 +31,11 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="/css/style.css?v=10">
+  <!-- Yandex Autoplacement 20539448 -->
+  <script>window.yaContextCb = window.yaContextCb || [];</script>
+  <script src="https://yandex.ru/ads/system/context.js" async></script>
+  <script data-page-id="20539448" src="https://yandex.ru/ads/system/ap-loader.js" async></script>
 </head>
 <body>
   <!-- Yandex.Metrika counter -->
@@ -50,7 +54,7 @@
   <noscript><div><img src="https://mc.yandex.ru/watch/114720002" style="position:absolute; left:-9999px;" alt="" /></div></noscript>
   <!-- /Yandex.Metrika counter -->
 
-  <header class="header" id="top">
+  <header class="header" id="top" data-ap-blacklist>
     <div class="container header__inner">
       <a href="/" class="logo">
         <span class="logo__icon" aria-hidden="true">▲</span>
@@ -89,6 +93,9 @@
           <p class="gallery__loading">Загрузка статей…</p>
           <!--/noindex-->
         </div>
+        <div class="yandex-ad yandex-ad--banner" aria-label="Реклама">
+          <div class="yandex-ad__inner"></div>
+        </div>
       </div>
     </section>
 
@@ -117,7 +124,7 @@
             </li>
           </ul>
         </div>
-        <form class="contact__form" id="contact-form">
+        <form class="contact__form" id="contact-form" data-ap-blacklist>
           <label>
             <span>Ваше имя</span>
             <input type="text" name="name" required placeholder="Иван Иванов">
@@ -148,7 +155,7 @@
     </section>
   </main>
 
-  <footer class="footer">
+  <footer class="footer" data-ap-blacklist>
     <div class="container footer__inner">
       <a href="/" class="logo logo--footer">
         <span class="logo__icon" aria-hidden="true">▲</span>
@@ -163,10 +170,11 @@
     </div>
   </footer>
 
+  <script src="/js/yandex-ads.js?v=2"></script>
   <script src="/js/metrika.js?v=1"></script>
   <script src="/js/captcha.js?v=7"></script>
   <script src="/js/main.js?v=12"></script>
   <script src="/js/settings.js?v=6"></script>
-  <script src="/js/blog.js?v=11"></script>
+  <script src="/js/blog.js?v=13"></script>
 </body>
 </html>

@@ -333,7 +333,7 @@ final class SeoMetaService
         $lead = $description !== '' ? $this->escape($description) : '';
         $date = $this->formatRuDate($post->createdAt);
         $datetime = $this->formatDateAttr($post->createdAt);
-        $contentHtml = $this->renderArticleContent($post->content ?? '');
+        $contentHtml = $this->withInContentAd($this->renderArticleContent($post->content ?? ''));
 
         $html = preg_replace(
             '#<div class="article-state" id="article-loading"[^>]*>#',
@@ -421,6 +421,29 @@ final class SeoMetaService
         ) ?? $html;
 
         return $html;
+    }
+
+    private function withInContentAd(string $html): string
+    {
+        $html = trim($html);
+        if ($html === '' || str_contains($html, 'yandex-ad--inarticle')) {
+            return $html;
+        }
+
+        $slot = '<div class="yandex-ad yandex-ad--inarticle" aria-label="Реклама"><div class="yandex-ad__inner"></div></div>';
+        $offset = 0;
+        $found = 0;
+
+        while (($pos = stripos($html, '</p>', $offset)) !== false) {
+            $found++;
+            $insertAt = $pos + 4;
+            if ($found === 2) {
+                return substr($html, 0, $insertAt) . $slot . substr($html, $insertAt);
+            }
+            $offset = $insertAt;
+        }
+
+        return $html . $slot;
     }
 
     private function renderArticleContent(string $text): string

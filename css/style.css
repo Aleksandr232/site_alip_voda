@@ -2022,6 +2022,104 @@ h1, h2, h3, p {
   }
 }
 
+.yandex-ad {
+  width: 100%;
+  margin: 8px 0 0;
+}
+
+.yandex-ad__inner:not(:has(*)) {
+  height: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.yandex-ad__inner:has(*) {
+  min-height: 250px;
+  min-width: 160px;
+}
+
+.yandex-ad--banner {
+  margin: 0 auto 8px;
+  max-width: 1200px;
+  padding: 0 20px;
+}
+
+.yandex-ad--sidebar {
+  margin-top: 16px;
+  padding: 0 16px 16px;
+}
+
+.yandex-ad--sidebar .yandex-ad__inner {
+  min-height: 250px;
+}
+
+.yandex-ad--feed,
+.blog-grid > .yandex-ad,
+.article__content .yandex-ad {
+  width: 100%;
+}
+
+.blog-grid > .yandex-ad {
+  grid-column: 1 / -1;
+}
+
+.yandex-ad--modal .yandex-ad__inner {
+  min-height: 280px;
+}
+
+.ad-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  display: grid;
+  place-items: center;
+  padding: 24px 16px;
+}
+
+.ad-modal__backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(15, 28, 46, 0.55);
+}
+
+.ad-modal__box {
+  position: relative;
+  z-index: 1;
+  width: min(560px, 100%);
+  background: #fff;
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow);
+  padding: 36px 20px 20px;
+}
+
+.ad-modal__label {
+  margin: 0 0 8px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.ad-modal__close {
+  position: absolute;
+  top: 8px;
+  right: 10px;
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--bg-alt);
+  color: var(--text);
+  font-size: 1.5rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.ad-modal-open {
+  overflow: hidden;
+}
+
 @media (max-width: 480px) {
   .hero__stats {
     gap: 20px;

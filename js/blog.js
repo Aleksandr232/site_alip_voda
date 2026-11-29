@@ -27,16 +27,42 @@
     return "";
   }
 
+  function adSlot(kind) {
+    return `<div class="yandex-ad yandex-ad--${kind}" aria-label="Реклама"><div class="yandex-ad__inner"></div></div>`;
+  }
+
+  function withInContentAd(html) {
+    if (!html || html.includes("yandex-ad--inarticle")) {
+      return html;
+    }
+
+    const close = "</p>";
+    const first = html.indexOf(close);
+    if (first === -1) {
+      return html + adSlot("inarticle");
+    }
+
+    const second = html.indexOf(close, first + close.length);
+    if (second === -1) {
+      return html + adSlot("inarticle");
+    }
+
+    const insertAt = second + close.length;
+    return html.slice(0, insertAt) + adSlot("inarticle") + html.slice(insertAt);
+  }
+
   function renderContent(text) {
     if (!text) return "";
     if (/<[a-z][\s\S]*>/i.test(text)) {
-      return text;
+      return withInContentAd(text);
     }
 
-    return text
-      .split(/\n\n+/)
-      .map((block) => `<p>${escapeHtml(block).replace(/\n/g, "<br>")}</p>`)
-      .join("");
+    return withInContentAd(
+      text
+        .split(/\n\n+/)
+        .map((block) => `<p>${escapeHtml(block).replace(/\n/g, "<br>")}</p>`)
+        .join(""),
+    );
   }
 
   function renderBlogCard(post, large = false) {
@@ -157,8 +183,15 @@
         return;
       }
 
-      const [first, ...rest] = posts;
-      grid.innerHTML = renderBlogCard(first, true) + rest.map((p) => renderBlogCard(p)).join("");
+      const cards = posts.map((post, index) => renderBlogCard(post, index === 0));
+      const withAds = [];
+      cards.forEach((card, index) => {
+        withAds.push(card);
+        if (index === 0 || index === 3) {
+          withAds.push(adSlot("feed"));
+        }
+      });
+      grid.innerHTML = withAds.join("");
     } catch (error) {
       grid.innerHTML = '<p class="gallery__loading">Не удалось загрузить статьи.</p>';
       console.error(error);
@@ -268,7 +301,13 @@
       }
 
       if (contentEl) {
-        contentEl.innerHTML = renderContent(post.content || "");
+        if (alreadySsr && contentEl.innerHTML.trim()) {
+          if (!contentEl.querySelector(".yandex-ad--inarticle")) {
+            contentEl.innerHTML = withInContentAd(contentEl.innerHTML);
+          }
+        } else {
+          contentEl.innerHTML = renderContent(post.content || "");
+        }
       }
 
       bindArticleContactForms(post);

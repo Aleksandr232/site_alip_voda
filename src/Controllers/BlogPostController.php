@@ -7,6 +7,7 @@ namespace App\Controllers;
 use App\Config;
 use App\Http\Request;
 use App\Http\Response;
+use App\Services\ArticleCanonicalService;
 use App\Services\BlogPostService;
 use InvalidArgumentException;
 use RuntimeException;
@@ -39,6 +40,11 @@ final class BlogPostController
 
             $slug = isset($_GET['slug']) ? trim((string) $_GET['slug']) : '';
             if ($slug !== '') {
+                $canonicalSlug = ArticleCanonicalService::canonicalSlug($slug);
+                if ($canonicalSlug !== $slug) {
+                    header('Location: /api/posts.php?slug=' . rawurlencode($canonicalSlug), true, 301);
+                    return;
+                }
                 $post = $this->service()->getBySlug($slug, false);
                 Response::success(['post' => $post->toArray()]);
                 return;

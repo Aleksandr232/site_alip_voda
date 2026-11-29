@@ -81,10 +81,19 @@
     return Number.isNaN(date.getTime()) ? "" : date.toISOString();
   }
 
+  function pageTitle(title) {
+    const site = "СкайКлин";
+    const clean = String(title || "")
+      .trim()
+      .replace(/(?:\s*[—|\-]\s*СкайКлин)+$/u, "")
+      .trim();
+    return clean && clean !== site ? `${clean} — ${site}` : site;
+  }
+
   function applyArticleMeta(post) {
     if (!post) return;
 
-    const title = `${post.title} — СкайКлин`;
+    const title = pageTitle(post.title);
     const description = post.description || "Статья блога СкайКлин";
     const url = canonicalUrl(`/article/${post.slug}`);
 

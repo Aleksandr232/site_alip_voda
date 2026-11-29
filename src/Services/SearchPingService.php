@@ -115,7 +115,10 @@ final class SearchPingService
 
         try {
             foreach ((new BlogPostRepository())->all(true) as $post) {
-                $urls[] = $base . '/article/' . $post->slug;
+                $urls[] = $base . '/article/' . ArticleCanonicalService::canonicalSlug($post->slug);
+                if (ArticleCanonicalService::isAlias($post->slug)) {
+                    $urls[] = $base . '/article/' . $post->slug;
+                }
             }
         } catch (\Throwable) {
         }

@@ -8,6 +8,7 @@ require $root . '/bootstrap.php';
 
 use App\Config;
 use App\Repositories\BlogPostRepository;
+use App\Services\ArticleCanonicalService;
 use App\Services\BlogSsrService;
 use App\Services\SeoMetaService;
 
@@ -27,6 +28,12 @@ $seo = SeoMetaService::createDefault();
 
 if ($slug === '' || !preg_match('/^[a-z0-9][a-z0-9-]*$/', $slug)) {
     header('Location: ' . $seo->canonicalUrl('/blog'), true, 301);
+    exit;
+}
+
+$canonicalSlug = ArticleCanonicalService::canonicalSlug($slug);
+if ($canonicalSlug !== $slug) {
+    header('Location: ' . $seo->articleCanonicalUrl($canonicalSlug), true, 301);
     exit;
 }
 

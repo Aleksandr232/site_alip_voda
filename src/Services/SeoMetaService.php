@@ -200,7 +200,7 @@ final class SeoMetaService
         $data = [
             '@context' => 'https://schema.org',
             '@type' => 'Article',
-            'headline' => $post->title,
+            'headline' => $this->stripSiteName($post->title),
             'description' => $post->description ?? '',
             'image' => [$image],
             'datePublished' => $this->toIso8601($post->createdAt),
@@ -229,14 +229,32 @@ final class SeoMetaService
 
     public function articleCanonicalUrl(string $slug): string
     {
-        return $this->canonicalUrl('/article/' . $slug);
+        return $this->canonicalUrl('/article/' . ArticleCanonicalService::canonicalSlug($slug));
+    }
+
+    public function pageTitle(string $title): string
+    {
+        $clean = $this->stripSiteName($title);
+        if ($clean === '') {
+            return self::SITE_NAME;
+        }
+
+        return $clean . ' — ' . self::SITE_NAME;
+    }
+
+    public function stripSiteName(string $title): string
+    {
+        $clean = trim($title);
+        $clean = preg_replace('/(?:\s*[—|\-]\s*' . preg_quote(self::SITE_NAME, '/') . ')+$/u', '', $clean) ?? $clean;
+
+        return trim($clean);
     }
 
     public function injectArticleHead(string $html, ?BlogPost $post = null, ?string $slug = null): string
     {
         try {
             if ($post !== null) {
-                $title = $post->title . ' — ' . self::SITE_NAME;
+                $title = $this->pageTitle($post->title);
                 $description = trim((string) ($post->description ?? ''));
                 if ($description === '') {
                     $description = 'Статья блога ' . self::SITE_NAME;

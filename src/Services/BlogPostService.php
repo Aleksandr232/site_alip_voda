@@ -31,7 +31,7 @@ final class BlogPostService
     /** @return BlogPost[] */
     public function listPublic(): array
     {
-        return $this->posts->all(true);
+        return ArticleCanonicalService::withoutAliases($this->posts->all(true));
     }
 
     /** @return BlogPost[] */

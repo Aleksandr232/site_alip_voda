@@ -39,6 +39,9 @@ final class SitemapService
         ];
 
         foreach ($posts as $post) {
+            if (ArticleCanonicalService::isAlias($post->slug)) {
+                continue;
+            }
             $image = null;
             if ($post->coverImage) {
                 $image = str_starts_with($post->coverImage, 'http')

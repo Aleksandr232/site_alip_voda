@@ -74,7 +74,7 @@ final class BlogSsrService
     {
         $related = [];
         foreach ($allPublished as $post) {
-            if ($post->slug === $currentSlug) {
+            if ($post->slug === $currentSlug || ArticleCanonicalService::isAlias($post->slug)) {
                 continue;
             }
             $related[] = $post;
@@ -143,7 +143,7 @@ final class BlogSsrService
     private function published(): array
     {
         try {
-            return $this->posts->all(true);
+            return ArticleCanonicalService::withoutAliases($this->posts->all(true));
         } catch (\Throwable) {
             return [];
         }

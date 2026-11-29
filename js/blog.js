@@ -105,14 +105,14 @@
     const contactLead = document.getElementById("article-contact-lead");
     if (contactLead && title) {
       contactLead.textContent =
-        "Оставьте заявку — перезвоним в течение 30 минут и ответим на вопросы по этой теме.";
+        "Оставьте заявку — перезвоним в течение 30 минут и ответим на вопросы по этой теме. Скидка 5%, если скажете, что пришли с сайта.";
     }
 
     const placeholders = [document.getElementById("article-contact-message")];
 
     placeholders.forEach((field) => {
       if (field && title) {
-        field.placeholder = `Вопрос по статье «${title}»…`;
+        field.placeholder = `Вопрос по статье «${title}»… Напишите «с сайта» — скидка 5%`;
       }
     });
   }

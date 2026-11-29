@@ -1829,6 +1829,17 @@ h1, h2, h3, p {
   width: 100%;
 }
 
+.contact__offer {
+  margin: 16px 0 0;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: rgba(11, 110, 188, 0.08);
+  border: 1px solid rgba(11, 110, 188, 0.18);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--primary-dark);
+}
+
 .contact__privacy {
   font-size: 0.75rem;
   color: var(--text-muted);

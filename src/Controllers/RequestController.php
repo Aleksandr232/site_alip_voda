@@ -37,7 +37,10 @@ final class RequestController
 
             $this->captcha->verify($turnstileToken);
 
-            $item = $this->requests->create($name, $phone, $serviceType, $message);
+            $pageUrl = (string) ($request->body['page_url'] ?? $_SERVER['HTTP_REFERER'] ?? '');
+            $userAgent = (string) ($_SERVER['HTTP_USER_AGENT'] ?? '');
+
+            $item = $this->requests->create($name, $phone, $serviceType, $message, $pageUrl, $userAgent);
             Response::success([
                 'message' => 'Заявка принята. Мы свяжемся с вами в ближайшее время.',
                 'request' => $item->toArray(),

@@ -14,6 +14,9 @@ final class ServiceRequest
         public readonly string $serviceType,
         public readonly string $serviceLabel,
         public readonly ?string $message,
+        public readonly ?string $sourceUrl,
+        public readonly ?string $userAgent,
+        public readonly ?string $browser,
         public readonly string $status,
         public readonly string $createdAt,
     ) {
@@ -29,6 +32,9 @@ final class ServiceRequest
             'service_type' => $this->serviceType,
             'service_label' => $this->serviceLabel,
             'message' => $this->message,
+            'source_url' => $this->sourceUrl,
+            'user_agent' => $this->userAgent,
+            'browser' => $this->browser,
             'status' => $this->status,
             'created_at' => $this->createdAt,
         ];

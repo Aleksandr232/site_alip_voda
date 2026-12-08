@@ -10,7 +10,7 @@ use PDOException;
 
 final class Installer
 {
-    private const SCHEMA_VERSION = 3;
+    private const SCHEMA_VERSION = 4;
 
     private static bool $runtimeReady = false;
 
@@ -45,6 +45,9 @@ CREATE TABLE IF NOT EXISTS requests (
     client_id INT UNSIGNED NOT NULL,
     service_type VARCHAR(50) NOT NULL,
     message TEXT NULL,
+    source_url VARCHAR(500) NULL,
+    user_agent VARCHAR(512) NULL,
+    browser VARCHAR(80) NULL,
     status ENUM('new', 'in_progress', 'done') NOT NULL DEFAULT 'new',
     created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
@@ -378,11 +381,34 @@ SQL,
             }
         }
 
+        self::ensureRequestSourceColumns($pdo);
         self::seedSiteSettings($pdo);
         self::ensureSetting($pdo, 'phone_visible', '1');
         self::ensureCalculatorSettings($pdo);
         self::ensureRbcNewsTable($pdo);
         self::ensureKazanHeroSettings($pdo);
+    }
+
+    public static function ensureRequestSourceColumns(?PDO $pdo = null): void
+    {
+        $pdo ??= self::connect();
+        \App\Database::adopt($pdo);
+
+        if (!self::tableExists($pdo, 'requests')) {
+            return;
+        }
+
+        if (!self::columnExists($pdo, 'requests', 'source_url')) {
+            $pdo->exec('ALTER TABLE requests ADD COLUMN source_url VARCHAR(500) NULL AFTER message');
+        }
+
+        if (!self::columnExists($pdo, 'requests', 'user_agent')) {
+            $pdo->exec('ALTER TABLE requests ADD COLUMN user_agent VARCHAR(512) NULL AFTER source_url');
+        }
+
+        if (!self::columnExists($pdo, 'requests', 'browser')) {
+            $pdo->exec('ALTER TABLE requests ADD COLUMN browser VARCHAR(80) NULL AFTER user_agent');
+        }
     }
 
     private static function ensureRbcNewsTable(PDO $pdo): void

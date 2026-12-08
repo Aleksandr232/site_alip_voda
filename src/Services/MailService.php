@@ -56,6 +56,8 @@ final class MailService
             'Телефон: ' . $request->clientPhone,
             'Услуга: ' . $request->serviceLabel,
             'Комментарий: ' . ($request->message ?: '—'),
+            'Страница: ' . ($request->sourceUrl ?: '—'),
+            'Браузер: ' . ($request->browser ?: '—'),
             '',
             'Дата: ' . $request->createdAt,
             'Номер заявки: #' . $request->id,
@@ -70,6 +72,8 @@ final class MailService
         $phone = htmlspecialchars($request->clientPhone, ENT_QUOTES, 'UTF-8');
         $service = htmlspecialchars($request->serviceLabel, ENT_QUOTES, 'UTF-8');
         $message = htmlspecialchars($request->message ?: '—', ENT_QUOTES, 'UTF-8');
+        $source = htmlspecialchars($request->sourceUrl ?: '—', ENT_QUOTES, 'UTF-8');
+        $browser = htmlspecialchars($request->browser ?: '—', ENT_QUOTES, 'UTF-8');
         $date = htmlspecialchars($request->createdAt, ENT_QUOTES, 'UTF-8');
 
         return <<<HTML
@@ -86,6 +90,8 @@ final class MailService
           <tr><td style="padding:8px 0;color:#6b7280">Телефон</td><td style="padding:8px 0"><a href="tel:{$phone}" style="color:#2563eb">{$phone}</a></td></tr>
           <tr><td style="padding:8px 0;color:#6b7280">Услуга</td><td style="padding:8px 0">{$service}</td></tr>
           <tr><td style="padding:8px 0;color:#6b7280;vertical-align:top">Комментарий</td><td style="padding:8px 0">{$message}</td></tr>
+          <tr><td style="padding:8px 0;color:#6b7280">Страница</td><td style="padding:8px 0">{$source}</td></tr>
+          <tr><td style="padding:8px 0;color:#6b7280">Браузер</td><td style="padding:8px 0">{$browser}</td></tr>
           <tr><td style="padding:8px 0;color:#6b7280">Дата</td><td style="padding:8px 0">{$date}</td></tr>
           <tr><td style="padding:8px 0;color:#6b7280">Заявка</td><td style="padding:8px 0">#{$request->id}</td></tr>
         </table>

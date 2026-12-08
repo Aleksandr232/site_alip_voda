@@ -25,6 +25,22 @@
     return { day, time };
   }
 
+  function formatSourcePage(url) {
+    if (!url) return "—";
+
+    const path = String(url).split("?")[0];
+    let label = path;
+    if (path === "/" || path === "") {
+      label = "Главная";
+    } else if (path === "/blog") {
+      label = "Блог";
+    } else if (path.startsWith("/article/")) {
+      label = "Статья";
+    }
+
+    return `<a href="${escapeHtml(url)}" target="_blank" rel="noopener">${escapeHtml(label)}<br><small style="color:var(--text-muted)">${escapeHtml(path)}</small></a>`;
+  }
+
   function formatPhone(phone) {
     const digits = phone.replace(/\D/g, "");
     if (digits.length === 11 && digits.startsWith("7")) {
@@ -39,7 +55,7 @@
 
     if (!items.length) {
       tbody.innerHTML =
-        '<tr><td colspan="7" style="text-align:center;padding:32px;color:var(--text-muted)">Заявок пока нет</td></tr>';
+        '<tr><td colspan="9" style="text-align:center;padding:32px;color:var(--text-muted)">Заявок пока нет</td></tr>';
       return;
     }
 
@@ -54,6 +70,8 @@
             <td><strong>${escapeHtml(item.client_name)}</strong></td>
             <td><a href="tel:${escapeHtml(item.client_phone)}">${escapeHtml(phone)}</a></td>
             <td>${escapeHtml(item.service_label)}</td>
+            <td style="max-width:220px;font-size:0.8125rem">${formatSourcePage(item.source_url)}</td>
+            <td title="${escapeHtml(item.user_agent || "")}" style="font-size:0.8125rem;color:var(--text-muted);white-space:nowrap">${escapeHtml(item.browser || "—")}</td>
             <td style="max-width:200px;font-size:0.875rem;color:var(--text-muted)">${escapeHtml(item.message || "—")}</td>
             <td>
               <select class="request-status" data-id="${item.id}" style="padding:6px 10px;border-radius:8px;border:1px solid var(--border);font:inherit">
@@ -92,7 +110,9 @@
         (item) =>
           item.client_name.toLowerCase().includes(query) ||
           item.client_phone.toLowerCase().includes(query) ||
-          (item.message || "").toLowerCase().includes(query)
+          (item.message || "").toLowerCase().includes(query) ||
+          (item.source_url || "").toLowerCase().includes(query) ||
+          (item.browser || "").toLowerCase().includes(query)
       );
     }
 
@@ -189,7 +209,7 @@
       const tbody = document.getElementById("requests-tbody");
       if (tbody) {
         tbody.innerHTML =
-          '<tr><td colspan="7" style="text-align:center;padding:32px;color:var(--text-muted)">Не удалось загрузить заявки</td></tr>';
+          '<tr><td colspan="9" style="text-align:center;padding:32px;color:var(--text-muted)">Не удалось загрузить заявки</td></tr>';
       }
       console.error(error);
     }

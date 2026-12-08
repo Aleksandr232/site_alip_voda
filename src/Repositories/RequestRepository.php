@@ -10,17 +10,26 @@ use App\Services\RequestService;
 
 final class RequestRepository
 {
-    public function create(int $clientId, string $serviceType, ?string $message): ServiceRequest
-    {
+    public function create(
+        int $clientId,
+        string $serviceType,
+        ?string $message,
+        ?string $sourceUrl = null,
+        ?string $userAgent = null,
+        ?string $browser = null,
+    ): ServiceRequest {
         $pdo = Database::connection();
         $stmt = $pdo->prepare(
-            'INSERT INTO requests (client_id, service_type, message, status)
-             VALUES (:client_id, :service_type, :message, :status)'
+            'INSERT INTO requests (client_id, service_type, message, source_url, user_agent, browser, status)
+             VALUES (:client_id, :service_type, :message, :source_url, :user_agent, :browser, :status)'
         );
         $stmt->execute([
             'client_id' => $clientId,
             'service_type' => $serviceType,
             'message' => $message,
+            'source_url' => $sourceUrl,
+            'user_agent' => $userAgent,
+            'browser' => $browser,
             'status' => 'new',
         ]);
 
@@ -40,7 +49,7 @@ final class RequestRepository
     public function findById(int $id): ?ServiceRequest
     {
         $stmt = Database::connection()->prepare(
-            'SELECT r.id, r.client_id, r.service_type, r.message, r.status, r.created_at,
+            'SELECT r.id, r.client_id, r.service_type, r.message, r.source_url, r.user_agent, r.browser, r.status, r.created_at,
                     c.name AS client_name, c.phone AS client_phone
              FROM requests r
              INNER JOIN clients c ON c.id = r.client_id
@@ -56,7 +65,7 @@ final class RequestRepository
     /** @return ServiceRequest[] */
     public function all(?string $status = null): array
     {
-        $sql = 'SELECT r.id, r.client_id, r.service_type, r.message, r.status, r.created_at,
+        $sql = 'SELECT r.id, r.client_id, r.service_type, r.message, r.source_url, r.user_agent, r.browser, r.status, r.created_at,
                        c.name AS client_name, c.phone AS client_phone
                 FROM requests r
                 INNER JOIN clients c ON c.id = r.client_id';
@@ -107,6 +116,9 @@ final class RequestRepository
             $row['service_type'],
             RequestService::serviceLabel($row['service_type']),
             $row['message'],
+            isset($row['source_url']) && $row['source_url'] !== '' ? (string) $row['source_url'] : null,
+            isset($row['user_agent']) && $row['user_agent'] !== '' ? (string) $row['user_agent'] : null,
+            isset($row['browser']) && $row['browser'] !== '' ? (string) $row['browser'] : null,
             $row['status'],
             $row['created_at'],
         );

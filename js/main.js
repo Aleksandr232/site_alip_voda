@@ -65,6 +65,8 @@
         formData.set("captcha_token", captchaToken);
       }
 
+      formData.set("page_url", window.location.href);
+
       const apiSubmit =
         document.querySelector('meta[name="api-submit"]')?.content || "/api/requests.php";
 

@@ -25,7 +25,7 @@ if ($existing) {
         $payload['description'],
         $payload['keywords'],
         $payload['content'],
-        $payload['cover_image'],
+        $existing->coverImage ?: $payload['cover_image'],
         $existing->videoPath,
         'published',
     );

@@ -76,9 +76,10 @@
     }
 
     if (coverPreview) {
-      coverPreview.innerHTML = post?.cover_image
-        ? `<img src="${escapeHtml(post.cover_image)}" alt="">`
+      const cover = post?.cover_image
+        ? `${post.cover_image}${post.cover_image.includes("?") ? "&" : "?"}v=${encodeURIComponent(post.updated_at || post.id || "")}`
         : "";
+      coverPreview.innerHTML = cover ? `<img src="${escapeHtml(cover)}" alt="">` : "";
     }
 
     if (videoPreview) {
@@ -162,6 +163,9 @@
     try {
       const data = await Auth.apiUpload("/posts.php", formData);
       const saved = data.post;
+      if (!saved) {
+        throw new Error(data.message || "Сервер не вернул статью");
+      }
 
       if (editingId) {
         posts = posts.map((p) => (p.id === saved.id ? saved : p));
@@ -212,6 +216,14 @@
 
     slugInput?.addEventListener("input", () => {
       slugManual = slugInput.value.trim() !== "";
+    });
+
+    form?.elements.cover?.addEventListener("change", () => {
+      const file = form.elements.cover.files?.[0];
+      if (!coverPreview) return;
+      if (!file) return;
+      const url = URL.createObjectURL(file);
+      coverPreview.innerHTML = `<img src="${url}" alt="">`;
     });
 
     form?.addEventListener("submit", savePost);

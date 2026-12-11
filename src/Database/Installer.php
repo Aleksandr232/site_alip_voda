@@ -432,6 +432,13 @@ SQL,
         $row = $stmt->fetch(PDO::FETCH_ASSOC);
 
         if (is_array($row) && str_contains((string) ($row['cover_image'] ?? ''), $coverMarker)) {
+            $bump = $pdo->prepare(
+                "UPDATE blog_posts
+                 SET created_at = GREATEST(created_at, '2026-12-11 19:30:00'),
+                     updated_at = GREATEST(updated_at, '2026-12-11 19:30:00')
+                 WHERE id = :id AND created_at < '2026-12-11 00:00:00'"
+            );
+            $bump->execute(['id' => (int) $row['id']]);
             return;
         }
 
@@ -450,7 +457,8 @@ SQL,
             $update = $pdo->prepare(
                 'UPDATE blog_posts
                  SET title = :title, description = :description, keywords = :keywords,
-                     content = :content, cover_image = :cover_image, status = :status
+                     content = :content, cover_image = :cover_image, status = :status,
+                     created_at = GREATEST(created_at, NOW()), updated_at = NOW()
                  WHERE id = :id AND slug = :slug'
             );
             $update->execute($params);

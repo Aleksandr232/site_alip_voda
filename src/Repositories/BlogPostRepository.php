@@ -59,7 +59,7 @@ final class BlogPostRepository
             $sql .= " WHERE status = 'published'";
         }
 
-        $sql .= ' ORDER BY created_at DESC';
+        $sql .= ' ORDER BY updated_at DESC, created_at DESC, id DESC';
 
         $stmt = Database::connection()->query($sql);
 

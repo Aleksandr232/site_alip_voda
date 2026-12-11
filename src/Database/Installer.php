@@ -387,6 +387,7 @@ SQL,
         self::ensureCalculatorSettings($pdo);
         self::ensureRbcNewsTable($pdo);
         self::ensureKazanHeroSettings($pdo);
+        self::ensureSnowRoofArticle($pdo);
     }
 
     public static function ensureRequestSourceColumns(?PDO $pdo = null): void
@@ -409,6 +410,58 @@ SQL,
         if (!self::columnExists($pdo, 'requests', 'browser')) {
             $pdo->exec('ALTER TABLE requests ADD COLUMN browser VARCHAR(80) NULL AFTER user_agent');
         }
+    }
+
+    private static function ensureSnowRoofArticle(PDO $pdo): void
+    {
+        if (!self::tableExists($pdo, 'blog_posts')) {
+            return;
+        }
+
+        $file = dirname(__DIR__, 2) . DIRECTORY_SEPARATOR . 'content' . DIRECTORY_SEPARATOR . 'snow-roof-article.php';
+        if (!is_file($file)) {
+            return;
+        }
+
+        /** @var array{slug:string,title:string,description:string,keywords:string,cover_image:string,content:string} $payload */
+        $payload = require $file;
+        $coverMarker = 'cover-uborka-snega-krovlya-kazan';
+
+        $stmt = $pdo->prepare('SELECT id, cover_image FROM blog_posts WHERE slug = :slug LIMIT 1');
+        $stmt->execute(['slug' => $payload['slug']]);
+        $row = $stmt->fetch(PDO::FETCH_ASSOC);
+
+        if (is_array($row) && str_contains((string) ($row['cover_image'] ?? ''), $coverMarker)) {
+            return;
+        }
+
+        $params = [
+            'title' => $payload['title'],
+            'slug' => $payload['slug'],
+            'description' => $payload['description'],
+            'keywords' => $payload['keywords'],
+            'content' => $payload['content'],
+            'cover_image' => $payload['cover_image'],
+            'status' => 'published',
+        ];
+
+        if (is_array($row)) {
+            $params['id'] = (int) $row['id'];
+            $update = $pdo->prepare(
+                'UPDATE blog_posts
+                 SET title = :title, description = :description, keywords = :keywords,
+                     content = :content, cover_image = :cover_image, status = :status
+                 WHERE id = :id AND slug = :slug'
+            );
+            $update->execute($params);
+            return;
+        }
+
+        $insert = $pdo->prepare(
+            'INSERT INTO blog_posts (title, slug, description, keywords, content, cover_image, video_path, status)
+             VALUES (:title, :slug, :description, :keywords, :content, :cover_image, NULL, :status)'
+        );
+        $insert->execute($params);
     }
 
     private static function ensureRbcNewsTable(PDO $pdo): void
